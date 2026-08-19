@@ -1,0 +1,21 @@
+import { l as a, v as o, d as r, e as t, f as l, h as s, g as n, i as p, j as f, k as O, m } from "./chunks/index.js";
+import { LOG_LEVEL as e, LOG_GROUPS as i } from "@b2x/shared/logger.mjs";
+import { loadTranslations as d } from "@b2x/shared/translations.mjs";
+window.GLOBAL_PL_AVAILABLE = !0;
+async function P() {
+  a(`Profile library ${o} - ${r}`, {
+    group: i.BOOTSTRAP,
+    level: e.INFO
+  }), await d("euw1-27b2c3e3fa18b785a3b3ivp", t), await l(), await s(), n(), a("Profile library is ready", {
+    group: i.BOOTSTRAP,
+    level: e.INFO
+  }), await p(), f(), await O(), m(), a("Profile library bootstrap completed", {
+    group: i.BOOTSTRAP,
+    level: e.INFO
+  });
+}
+P();
+export {
+  P as bootstrap
+};
+//# sourceMappingURL=bootstrap.js.map

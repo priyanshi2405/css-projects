@@ -1,0 +1,2288 @@
+import { registerComponent as rn } from "@seamless/component-orchestrator";
+import { createApp as an, ref as y, computed as d, readonly as J, defineComponent as Re, useTemplateRef as sn, defineAsyncComponent as X, onMounted as vt, shallowRef as on, watchEffect as ht, watch as mt, createCommentVNode as ve, openBlock as W, createElementBlock as We, createElementVNode as At, toDisplayString as un, createBlock as _e, Suspense as ln, withCtx as bt, resolveDynamicComponent as cn, mergeProps as dn, toValue as m, onErrorCaptured as pn, getCurrentInstance as fn, onUnmounted as En, renderSlot as gn, inject as yn, unref as Y, createVNode as vn } from "vue";
+import { getTranslation as hn } from "@owc/translations-util";
+import { initializeLogger as C } from "@seamless/logger";
+import { initializeStore as St } from "@seamless/store";
+import { subscribe as ee, unsubscribe as te } from "@seamless/one-context";
+import { getComponentData as mn } from "@owc/component-data-util";
+import "@workbench/core";
+import "@owc/connection-tracking";
+import { addBaseTokens as An, addBrandTokens as bn } from "@workbench/load-utils/dist/tokens";
+typeof window < "u" && window.top?.aemNamespace.pageEnvironmentVariables.wcmMode;
+function Sn({ element: e, componentName: n }) {
+  if (e.__vue_app__) return;
+  const t = e.getAttribute("component-id"), r = an({ template: `
+      ${e.innerHTML}
+      <${n} />
+    ` });
+  r.component(n, this), r.provide("componentId", t), r.config.performance = !0, r.config.errorHandler = console.error, r.config.warnHandler = console.error, r.mount(e);
+}
+function Mn(e, n, t, r) {
+  const a = r.bind(t);
+  rn({
+    componentName: e,
+    version: n,
+    mountFunction: a
+  }), window.top?.aemNamespace?.pageEnvironmentVariables?.runMode === "AUTHOR" && import("./author-vthwBH8i.js").then((s) => {
+    s.default({
+      componentName: e,
+      mountComponent: a
+    });
+  }).catch((s) => console.error("Could not load author script", s));
+}
+const _n = "0.174.0", Cn = {
+  version: _n
+};
+let he;
+// @__NO_SIDE_EFFECTS__
+function Pn(e) {
+  return {
+    lang: e?.lang ?? he?.lang,
+    message: e?.message,
+    abortEarly: e?.abortEarly ?? he?.abortEarly,
+    abortPipeEarly: e?.abortPipeEarly ?? he?.abortPipeEarly
+  };
+}
+let Rn;
+// @__NO_SIDE_EFFECTS__
+function $n(e) {
+  return Rn?.get(e);
+}
+let kn;
+// @__NO_SIDE_EFFECTS__
+function In(e) {
+  return kn?.get(e);
+}
+let wn;
+// @__NO_SIDE_EFFECTS__
+function Nn(e, n) {
+  return wn?.get(e)?.get(n);
+}
+// @__NO_SIDE_EFFECTS__
+function Mt(e) {
+  const n = typeof e;
+  return n === "string" ? `"${e}"` : n === "number" || n === "bigint" || n === "boolean" ? `${e}` : n === "object" || n === "function" ? (e && Object.getPrototypeOf(e)?.constructor?.name) ?? "null" : n;
+}
+function b(e, n, t, r, a) {
+  const s = a && "input" in a ? a.input : t.value, o = a?.expected ?? e.expects ?? null, u = a?.received ?? /* @__PURE__ */ Mt(s), i = {
+    kind: e.kind,
+    type: e.type,
+    input: s,
+    expected: o,
+    received: u,
+    message: `Invalid ${n}: ${o ? `Expected ${o} but r` : "R"}eceived ${u}`,
+    requirement: e.requirement,
+    path: a?.path,
+    issues: a?.issues,
+    lang: r.lang,
+    abortEarly: r.abortEarly,
+    abortPipeEarly: r.abortPipeEarly
+  }, l = e.kind === "schema", c = a?.message ?? e.message ?? /* @__PURE__ */ Nn(e.reference, i.lang) ?? (l ? /* @__PURE__ */ In(i.lang) : null) ?? r.message ?? /* @__PURE__ */ $n(i.lang);
+  c !== void 0 && (i.message = typeof c == "function" ? c(i) : c), l && (t.typed = !1), t.issues ? t.issues.push(i) : t.issues = [i];
+}
+// @__NO_SIDE_EFFECTS__
+function T(e) {
+  return {
+    version: 1,
+    vendor: "valibot",
+    validate(n) {
+      return e["~run"]({ value: n }, /* @__PURE__ */ Pn());
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Dn(e, n) {
+  const t = [...new Set(e)];
+  return t.length > 1 ? `(${t.join(` ${n} `)})` : t[0] ?? "never";
+}
+// @__NO_SIDE_EFFECTS__
+function se(e, n) {
+  return {
+    kind: "validation",
+    type: "max_length",
+    reference: se,
+    async: !1,
+    expects: `<=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length > this.requirement && b(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function oe(e, n) {
+  return {
+    kind: "validation",
+    type: "min_length",
+    reference: oe,
+    async: !1,
+    expects: `>=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length < this.requirement && b(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function $e(e, n) {
+  return {
+    kind: "validation",
+    type: "regex",
+    reference: $e,
+    async: !1,
+    expects: `${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && !this.requirement.test(t.value) && b(this, "format", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function _t(e, n, t) {
+  return typeof e.fallback == "function" ? e.fallback(n, t) : e.fallback;
+}
+// @__NO_SIDE_EFFECTS__
+function Tn(e, n) {
+  return {
+    ...e,
+    fallback: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      const a = e["~run"](t, r);
+      return a.issues ? {
+        typed: !0,
+        value: /* @__PURE__ */ _t(this, a, r)
+      } : a;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Ct(e, n, t) {
+  return typeof e.default == "function" ? e.default(n, t) : e.default;
+}
+// @__NO_SIDE_EFFECTS__
+function ke(e, n) {
+  return {
+    kind: "schema",
+    type: "array",
+    reference: ke,
+    expects: "Array",
+    async: !1,
+    item: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (Array.isArray(a)) {
+        t.typed = !0, t.value = [];
+        for (let s = 0; s < a.length; s++) {
+          const o = a[s], u = this.item["~run"]({ value: o }, r);
+          if (u.issues) {
+            const i = {
+              type: "array",
+              origin: "value",
+              input: a,
+              key: s,
+              value: o
+            };
+            for (const l of u.issues)
+              l.path ? l.path.unshift(i) : l.path = [i], t.issues?.push(l);
+            if (t.issues || (t.issues = u.issues), r.abortEarly) {
+              t.typed = !1;
+              break;
+            }
+          }
+          u.typed || (t.typed = !1), t.value.push(u.value);
+        }
+      } else b(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function j(e, n) {
+  return {
+    kind: "schema",
+    type: "literal",
+    reference: j,
+    expects: /* @__PURE__ */ Mt(e),
+    async: !1,
+    literal: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      return t.value === this.literal ? t.typed = !0 : b(this, "type", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Pt(e, n) {
+  return {
+    kind: "schema",
+    type: "nullish",
+    reference: Pt,
+    expects: `(${e.expects} | null | undefined)`,
+    async: !1,
+    wrapped: e,
+    default: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      return (t.value === null || t.value === void 0) && (this.default !== void 0 && (t.value = /* @__PURE__ */ Ct(this, t, r)), t.value === null || t.value === void 0) ? (t.typed = !0, t) : this.wrapped["~run"](t, r);
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Ie(e, n) {
+  return {
+    kind: "schema",
+    type: "object",
+    reference: Ie,
+    expects: "Object",
+    async: !1,
+    entries: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (a && typeof a == "object") {
+        t.typed = !0, t.value = {};
+        for (const s in this.entries) {
+          const o = this.entries[s];
+          if (s in a || (o.type === "exact_optional" || o.type === "optional" || o.type === "nullish") && o.default !== void 0) {
+            const u = s in a ? a[s] : /* @__PURE__ */ Ct(o), i = o["~run"]({ value: u }, r);
+            if (i.issues) {
+              const l = {
+                type: "object",
+                origin: "value",
+                input: a,
+                key: s,
+                value: u
+              };
+              for (const c of i.issues)
+                c.path ? c.path.unshift(l) : c.path = [l], t.issues?.push(c);
+              if (t.issues || (t.issues = i.issues), r.abortEarly) {
+                t.typed = !1;
+                break;
+              }
+            }
+            i.typed || (t.typed = !1), t.value[s] = i.value;
+          } else if (o.fallback !== void 0) t.value[s] = /* @__PURE__ */ _t(o);
+          else if (o.type !== "exact_optional" && o.type !== "optional" && o.type !== "nullish" && (b(this, "key", t, r, {
+            input: void 0,
+            expected: `"${s}"`,
+            path: [{
+              type: "object",
+              origin: "key",
+              input: a,
+              key: s,
+              value: a[s]
+            }]
+          }), r.abortEarly))
+            break;
+        }
+      } else b(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function ie(e) {
+  return {
+    kind: "schema",
+    type: "string",
+    reference: ie,
+    expects: "string",
+    async: !1,
+    message: e,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(n, t) {
+      return typeof n.value == "string" ? n.typed = !0 : b(this, "type", n, t), n;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Qe(e) {
+  let n;
+  if (e) for (const t of e) n ? n.push(...t.issues) : n = t.issues;
+  return n;
+}
+// @__NO_SIDE_EFFECTS__
+function Rt(e, n) {
+  return {
+    kind: "schema",
+    type: "union",
+    reference: Rt,
+    expects: /* @__PURE__ */ Dn(e.map((t) => t.expects), "|"),
+    async: !1,
+    options: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(t, r) {
+      let a, s, o;
+      for (const u of this.options) {
+        const i = u["~run"]({ value: t.value }, r);
+        if (i.typed) if (i.issues) s ? s.push(i) : s = [i];
+        else {
+          a = i;
+          break;
+        }
+        else o ? o.push(i) : o = [i];
+      }
+      if (a) return a;
+      if (s) {
+        if (s.length === 1) return s[0];
+        b(this, "type", t, r, { issues: /* @__PURE__ */ Qe(s) }), t.typed = !0;
+      } else {
+        if (o?.length === 1) return o[0];
+        b(this, "type", t, r, { issues: /* @__PURE__ */ Qe(o) });
+      }
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function we(...e) {
+  return {
+    ...e[0],
+    pipe: e,
+    get "~standard"() {
+      return /* @__PURE__ */ T(this);
+    },
+    "~run"(n, t) {
+      for (const r of e) if (r.kind !== "metadata") {
+        if (n.issues && (r.kind === "schema" || r.kind === "transformation")) {
+          n.typed = !1;
+          break;
+        }
+        (!n.issues || !t.abortEarly && !t.abortPipeEarly) && (n = r["~run"](n, t));
+      }
+      return n;
+    }
+  };
+}
+const $t = /^[a-zA-Z]{2}$/, Gn = /* @__PURE__ */ we(
+  /* @__PURE__ */ ie(),
+  /* @__PURE__ */ oe(2),
+  /* @__PURE__ */ se(2),
+  /* @__PURE__ */ $e($t, "Must match two-letter pattern")
+), On = /* @__PURE__ */ we(
+  /* @__PURE__ */ ie(),
+  /* @__PURE__ */ oe(2),
+  /* @__PURE__ */ se(2),
+  /* @__PURE__ */ $e($t, "Must match two-letter pattern")
+), xn = /* @__PURE__ */ Pt(/* @__PURE__ */ we(/* @__PURE__ */ ie(), /* @__PURE__ */ oe(3), /* @__PURE__ */ se(5))), kt = /* @__PURE__ */ Tn(
+  /* @__PURE__ */ Rt([
+    /* @__PURE__ */ j("MERCEDES_BENZ"),
+    /* @__PURE__ */ j("MERCEDES_AMG"),
+    /* @__PURE__ */ j("MERCEDES_MAYBACH"),
+    /* @__PURE__ */ j("Mercedes-Benz"),
+    /* @__PURE__ */ j("Mercedes-AMG"),
+    /* @__PURE__ */ j("Mercedes-Maybach")
+  ]),
+  "Mercedes-Benz"
+), Bn = /* @__PURE__ */ Ie({
+  lang: Gn,
+  market: On,
+  stage: xn,
+  brand: /* @__PURE__ */ ke(kt)
+});
+({
+  ...Bn.entries,
+  ...(/* @__PURE__ */ Ie({ brand: /* @__PURE__ */ ke(kt) })).entries
+});
+var f = /* @__PURE__ */ ((e) => (e.PI_PAGES_CARS = "PI_PAGES_CARS", e.PI_PAGES_VANS = "PI_PAGES_VANS", e.HOMEPAGE_CARS = "HOMEPAGE_CARS", e.HOMEPAGE_VANS = "HOMEPAGE_VANS", e.CAMPAIGN_TEASER_CARS = "CAMPAIGN_TEASER_CARS", e.CAMPAIGN_TEASER_VANS = "CAMPAIGN_TEASER_VANS", e.SIMPLE_PRICE = "SIMPLE_PRICE", e.ZERO_RESULT = "ZERO_RESULT", e))(f || {}), Hn = /* @__PURE__ */ ((e) => (e.PI_PAGES_CARS = "PI_PAGES_CARS", e.PI_PAGES_VANS = "PI_PAGES_VANS", e.HOMEPAGE_CARS = "HOMEPAGE_CARS", e.HOMEPAGE_VANS = "HOMEPAGE_VANS", e.CAMPAIGN_TEASER_CARS = "CAMPAIGN_TEASER_CARS", e.CAMPAIGN_TEASER_VANS = "CAMPAIGN_TEASER_VANS", e.SIMPLE_PRICE = "SIMPLE_PRICE", e.ZERO_RESULT = "ZERO_RESULT", e.BANNER_CAMPAIGN = "BANNER_CAMPAIGN", e.PERSONALIZED_T4 = "T4", e.VEHICLE_MATCH_TEASER = "VEHICLE_MATCH_TEASER", e))(Hn || {});
+const jn = {
+  PI_PAGES_CARS: "PI_PAGES_CARS",
+  PI_PAGES_VANS: "PI_PAGES_VANS",
+  HOMEPAGE_CARS: "HOMEPAGE_CARS",
+  HOMEPAGE_VANS: "HOMEPAGE_VANS",
+  CAMPAIGN_TEASER_CARS: "CAMPAIGN_TEASER_CARS",
+  CAMPAIGN_TEASER_VANS: "CAMPAIGN_TEASER_VANS",
+  SIMPLE_PRICE: "SIMPLE_PRICE",
+  ZERO_RESULT: "ZERO_RESULT"
+  /* ZERO_RESULT */
+};
+function Ua(e) {
+  return jn[e];
+}
+const Vn = [];
+for (let e = 0; e < 256; ++e)
+  Vn.push((e + 256).toString(16).slice(1));
+typeof crypto < "u" && crypto.randomUUID && crypto.randomUUID.bind(crypto);
+const me = {
+  separator: "-",
+  id: "euw1-37b4f3a7892061f363b3ivp"
+}, qa = "SCCS_MBTI-DISCO-AIR";
+function It(e, n, t) {
+  return !n || !t ? null : `${n}${e[1]}${t}`;
+}
+const q = y({}), Xe = y(!1), Ke = y({}), Je = y(!1), Ln = d(() => {
+  var e, n;
+  return It`${(e = q.value) == null ? void 0 : e.language}-${(n = q.value) == null ? void 0 : n.country}`;
+}), Un = d(() => {
+  var e, n;
+  return It`${(e = q.value) == null ? void 0 : e.language}_${(n = q.value) == null ? void 0 : n.country}`;
+}), qn = ({ options: e }) => {
+  ee("PageConnection", { tenant: "sccs", componentName: "vus-connection", callback: (t) => {
+    var r, a;
+    (a = (r = e.logger) == null ? void 0 : r.debug) == null || a.call(r, "assigning PageConnection state: ", t.pageEnvironmentVariables), Object.assign(q.value, t.pageEnvironmentVariables), Xe.value = !0;
+  } }), ee("ProfileConnection", { tenant: "sccs", componentName: "vus-connection", callback: (t) => {
+    var r, a;
+    (a = (r = e.logger) == null ? void 0 : r.debug) == null || a.call(r, "assigning ProfileConnection state: ", t.activeProfile), Object.assign(Ke.value, t.activeProfile), Je.value = !0;
+  } });
+  function n() {
+    Xe.value && te("PageConnection", { tenant: "sccs", componentName: "vus-connection" }), Je.value && te("ProfileConnection", { tenant: "sccs", componentName: "vus-connection" });
+  }
+  return { owcAemEnv: J(q), activeProfile: J(Ke), marketIdDashed: Ln, marketIdUnderscored: Un, close: n };
+}, Zn = ({ options: e }) => {
+  const n = St(), { activeProfile: t, owcAemEnv: r, marketIdDashed: a, marketIdUnderscored: s, close: o } = qn({ subscription: n.subscribe, options: e });
+  return { activeProfile: t, owcAemEnv: r, marketIdDashed: a, marketIdUnderscored: s, close: o };
+}, et = C("DH-IO-EMH/ENVIRONMENT"), Ne = new URLSearchParams(window.location.search), tt = Ne.get("echoTargetEnv")?.toLowerCase(), nt = Ne.get("fe-one-teaser-platform_config_useCurrentEnv"), Yn = nt && ["f", "false"].includes(nt.toLowerCase()), rt = Ne.get("fe-vehicle-tiles_Config_USE_CURRENT_ENV"), zn = rt && ["f", "false"].includes(rt.toLowerCase());
+function Fn(e) {
+  switch (e?.toLowerCase()?.trim() ?? "prod") {
+    case "dev":
+    case "development":
+    case "local":
+    case "localhost":
+    case "test":
+    case "testing":
+      return "TEST";
+    case "int":
+    case "integration":
+      return "INT";
+    case "pprod":
+    case "preprod":
+    case "pre-production":
+    case "preproduction":
+      return "PPROD";
+    case "prod":
+    case "production":
+      return "PROD";
+    default:
+      return "PROD";
+  }
+}
+function De() {
+  const { close: e, activeProfile: n, owcAemEnv: t, marketIdDashed: r, marketIdUnderscored: a } = Zn({
+    options: { logger: et }
+  }), s = d(() => {
+    const p = Yn || zn ? "prod" : void 0, E = t.value?.stage, v = Fn(tt ?? p ?? E);
+    return et?.log(`stage set to ${v}`, { urlParamEchoTargetEnv: tt, urlParamUseCurrentEnv: p, aemEnv: E }), v;
+  }), o = d(() => t.value?.country), u = d(() => t.value?.language), i = d(() => t.value?.vehicleData?.subBrands[0]), l = d(() => t.value?.brand?.subBrand), c = d(() => n.value.businessType ?? "B2C");
+  return {
+    close: e,
+    userContextType: c,
+    environment: s,
+    country: o,
+    language: u,
+    marketIdDashed: r,
+    marketIdUnderscored: a,
+    subBrandFromVehicleDataState: i,
+    subBrandFromEnvironmentState: l
+  };
+}
+const at = C("DH-IO-EMH/I18N"), K = y({});
+function Za() {
+  const { marketIdDashed: e } = De(), n = (u) => {
+    let i = e.value;
+    return i === `de${u}AQ` && (i = `de${u}DE`), i === `en${u}AQ` && (i = `en${u}AU`), i ?? "xx-XX";
+  };
+  async function t(u) {
+    at.log(`fetching translations for ${u}`);
+    try {
+      const i = n(me.separator);
+      K.value = await hn(i, me.id);
+    } catch (i) {
+      console.warn(
+        `CMN_I18N_DCP_CRWD: Failed to fetch crowdin dcp translations for market ${n(me.separator)}`,
+        { cause: i }
+      );
+    }
+    at.log("translations loaded", {
+      crowdInTranslations: K.value
+    });
+  }
+  function r(u) {
+    return !!s(u, K.value);
+  }
+  function a(u, i) {
+    if (!u)
+      return "";
+    const l = s(u, K.value) || u;
+    return o(l, i);
+  }
+  function s(u, i) {
+    const l = u.split(".");
+    let c = i;
+    for (const p of l) {
+      if (c === void 0 || typeof c == "string") return;
+      c = c[p];
+    }
+    if (typeof c == "string")
+      return c;
+  }
+  function o(u, i) {
+    if (!i)
+      return u;
+    let l = u;
+    return Object.entries(i).forEach((c) => {
+      const [p, E] = c;
+      l = l.replace(`{{${p}}}`, E), l = l.replace(`{{ ${p} }}`, E), l = l.replace(`{${p}}`, E), l = l.replace(`{ ${p} }`, E);
+    }), l;
+  }
+  return { loadTranslations: t, t: a, existsWithoutFallback: r };
+}
+function Ya(e) {
+  const n = d(() => m(e) === "campaign"), t = d(() => m(e) === "overlapping"), r = d(() => m(e) === "workbench7"), a = d(() => m(e) === "compact"), s = d(() => m(n) || t.value || r.value ? "classic" : "compact"), o = d(() => m(s) === "classic");
+  return {
+    isAppearanceCampaign: n,
+    isAppearanceOverlapping: t,
+    isAppearanceWorkbench: r,
+    isAppearanceCompact: a,
+    cssProject: s,
+    useWbClasses: o
+  };
+}
+var I = /* @__PURE__ */ ((e) => (e.MERCEDES_BENZ = "Mercedes-Benz", e.MERCEDES_AMG = "Mercedes-AMG", e.MERCEDES_MAYBACH = "Mercedes-Maybach", e))(I || {}), N = /* @__PURE__ */ ((e) => (e.MERCEDES_BENZ = "MERCEDES_BENZ", e.MERCEDES_AMG = "MERCEDES_AMG", e.MERCEDES_MAYBACH = "MERCEDES_MAYBACH", e.MERCEDESBENZ = "Mercedes-Benz", e.MERCEDESAMG = "Mercedes-AMG", e.MERCEDESMAYBACH = "Mercedes-Maybach", e))(N || {}), Ce = /* @__PURE__ */ ((e) => (e.AMG = "amg", e.MAYBACH = "maybach", e))(Ce || {});
+let Ae;
+// @__NO_SIDE_EFFECTS__
+function Wn(e) {
+  return {
+    lang: e?.lang ?? Ae?.lang,
+    message: e?.message,
+    abortEarly: e?.abortEarly ?? Ae?.abortEarly,
+    abortPipeEarly: e?.abortPipeEarly ?? Ae?.abortPipeEarly
+  };
+}
+let Qn;
+// @__NO_SIDE_EFFECTS__
+function Xn(e) {
+  return Qn?.get(e);
+}
+let Kn;
+// @__NO_SIDE_EFFECTS__
+function Jn(e) {
+  return Kn?.get(e);
+}
+let er;
+// @__NO_SIDE_EFFECTS__
+function tr(e, n) {
+  return er?.get(e)?.get(n);
+}
+// @__NO_SIDE_EFFECTS__
+function wt(e) {
+  const n = typeof e;
+  return n === "string" ? `"${e}"` : n === "number" || n === "bigint" || n === "boolean" ? `${e}` : n === "object" || n === "function" ? (e && Object.getPrototypeOf(e)?.constructor?.name) ?? "null" : n;
+}
+function S(e, n, t, r, a) {
+  const s = a && "input" in a ? a.input : t.value, o = a?.expected ?? e.expects ?? null, u = a?.received ?? /* @__PURE__ */ wt(s), i = {
+    kind: e.kind,
+    type: e.type,
+    input: s,
+    expected: o,
+    received: u,
+    message: `Invalid ${n}: ${o ? `Expected ${o} but r` : "R"}eceived ${u}`,
+    requirement: e.requirement,
+    path: a?.path,
+    issues: a?.issues,
+    lang: r.lang,
+    abortEarly: r.abortEarly,
+    abortPipeEarly: r.abortPipeEarly
+  }, l = e.kind === "schema", c = a?.message ?? e.message ?? /* @__PURE__ */ tr(e.reference, i.lang) ?? (l ? /* @__PURE__ */ Jn(i.lang) : null) ?? r.message ?? /* @__PURE__ */ Xn(i.lang);
+  c !== void 0 && (i.message = typeof c == "function" ? c(i) : c), l && (t.typed = !1), t.issues ? t.issues.push(i) : t.issues = [i];
+}
+// @__NO_SIDE_EFFECTS__
+function G(e) {
+  return {
+    version: 1,
+    vendor: "valibot",
+    validate(n) {
+      return e["~run"]({ value: n }, /* @__PURE__ */ Wn());
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function nr(e, n) {
+  const t = [...new Set(e)];
+  return t.length > 1 ? `(${t.join(` ${n} `)})` : t[0] ?? "never";
+}
+// @__NO_SIDE_EFFECTS__
+function ue(e, n) {
+  return {
+    kind: "validation",
+    type: "max_length",
+    reference: ue,
+    async: !1,
+    expects: `<=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length > this.requirement && S(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function le(e, n) {
+  return {
+    kind: "validation",
+    type: "min_length",
+    reference: le,
+    async: !1,
+    expects: `>=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length < this.requirement && S(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Te(e, n) {
+  return {
+    kind: "validation",
+    type: "regex",
+    reference: Te,
+    async: !1,
+    expects: `${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && !this.requirement.test(t.value) && S(this, "format", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Nt(e, n, t) {
+  return typeof e.fallback == "function" ? e.fallback(n, t) : e.fallback;
+}
+// @__NO_SIDE_EFFECTS__
+function rr(e, n) {
+  return {
+    ...e,
+    fallback: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      const a = e["~run"](t, r);
+      return a.issues ? {
+        typed: !0,
+        value: /* @__PURE__ */ Nt(this, a, r)
+      } : a;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Dt(e, n, t) {
+  return typeof e.default == "function" ? e.default(n, t) : e.default;
+}
+// @__NO_SIDE_EFFECTS__
+function Ge(e, n) {
+  return {
+    kind: "schema",
+    type: "array",
+    reference: Ge,
+    expects: "Array",
+    async: !1,
+    item: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (Array.isArray(a)) {
+        t.typed = !0, t.value = [];
+        for (let s = 0; s < a.length; s++) {
+          const o = a[s], u = this.item["~run"]({ value: o }, r);
+          if (u.issues) {
+            const i = {
+              type: "array",
+              origin: "value",
+              input: a,
+              key: s,
+              value: o
+            };
+            for (const l of u.issues)
+              l.path ? l.path.unshift(i) : l.path = [i], t.issues?.push(l);
+            if (t.issues || (t.issues = u.issues), r.abortEarly) {
+              t.typed = !1;
+              break;
+            }
+          }
+          u.typed || (t.typed = !1), t.value.push(u.value);
+        }
+      } else S(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function V(e, n) {
+  return {
+    kind: "schema",
+    type: "literal",
+    reference: V,
+    expects: /* @__PURE__ */ wt(e),
+    async: !1,
+    literal: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      return t.value === this.literal ? t.typed = !0 : S(this, "type", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Tt(e, n) {
+  return {
+    kind: "schema",
+    type: "nullish",
+    reference: Tt,
+    expects: `(${e.expects} | null | undefined)`,
+    async: !1,
+    wrapped: e,
+    default: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      return (t.value === null || t.value === void 0) && (this.default !== void 0 && (t.value = /* @__PURE__ */ Dt(this, t, r)), t.value === null || t.value === void 0) ? (t.typed = !0, t) : this.wrapped["~run"](t, r);
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Oe(e, n) {
+  return {
+    kind: "schema",
+    type: "object",
+    reference: Oe,
+    expects: "Object",
+    async: !1,
+    entries: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (a && typeof a == "object") {
+        t.typed = !0, t.value = {};
+        for (const s in this.entries) {
+          const o = this.entries[s];
+          if (s in a || (o.type === "exact_optional" || o.type === "optional" || o.type === "nullish") && o.default !== void 0) {
+            const u = s in a ? a[s] : /* @__PURE__ */ Dt(o), i = o["~run"]({ value: u }, r);
+            if (i.issues) {
+              const l = {
+                type: "object",
+                origin: "value",
+                input: a,
+                key: s,
+                value: u
+              };
+              for (const c of i.issues)
+                c.path ? c.path.unshift(l) : c.path = [l], t.issues?.push(c);
+              if (t.issues || (t.issues = i.issues), r.abortEarly) {
+                t.typed = !1;
+                break;
+              }
+            }
+            i.typed || (t.typed = !1), t.value[s] = i.value;
+          } else if (o.fallback !== void 0) t.value[s] = /* @__PURE__ */ Nt(o);
+          else if (o.type !== "exact_optional" && o.type !== "optional" && o.type !== "nullish" && (S(this, "key", t, r, {
+            input: void 0,
+            expected: `"${s}"`,
+            path: [{
+              type: "object",
+              origin: "key",
+              input: a,
+              key: s,
+              value: a[s]
+            }]
+          }), r.abortEarly))
+            break;
+        }
+      } else S(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function ce(e) {
+  return {
+    kind: "schema",
+    type: "string",
+    reference: ce,
+    expects: "string",
+    async: !1,
+    message: e,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(n, t) {
+      return typeof n.value == "string" ? n.typed = !0 : S(this, "type", n, t), n;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function st(e) {
+  let n;
+  if (e) for (const t of e) n ? n.push(...t.issues) : n = t.issues;
+  return n;
+}
+// @__NO_SIDE_EFFECTS__
+function Gt(e, n) {
+  return {
+    kind: "schema",
+    type: "union",
+    reference: Gt,
+    expects: /* @__PURE__ */ nr(e.map((t) => t.expects), "|"),
+    async: !1,
+    options: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(t, r) {
+      let a, s, o;
+      for (const u of this.options) {
+        const i = u["~run"]({ value: t.value }, r);
+        if (i.typed) if (i.issues) s ? s.push(i) : s = [i];
+        else {
+          a = i;
+          break;
+        }
+        else o ? o.push(i) : o = [i];
+      }
+      if (a) return a;
+      if (s) {
+        if (s.length === 1) return s[0];
+        S(this, "type", t, r, { issues: /* @__PURE__ */ st(s) }), t.typed = !0;
+      } else {
+        if (o?.length === 1) return o[0];
+        S(this, "type", t, r, { issues: /* @__PURE__ */ st(o) });
+      }
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function xe(...e) {
+  return {
+    ...e[0],
+    pipe: e,
+    get "~standard"() {
+      return /* @__PURE__ */ G(this);
+    },
+    "~run"(n, t) {
+      for (const r of e) if (r.kind !== "metadata") {
+        if (n.issues && (r.kind === "schema" || r.kind === "transformation")) {
+          n.typed = !1;
+          break;
+        }
+        (!n.issues || !t.abortEarly && !t.abortPipeEarly) && (n = r["~run"](n, t));
+      }
+      return n;
+    }
+  };
+}
+const Ot = /^[a-zA-Z]{2}$/, ar = /* @__PURE__ */ xe(
+  /* @__PURE__ */ ce(),
+  /* @__PURE__ */ le(2),
+  /* @__PURE__ */ ue(2),
+  /* @__PURE__ */ Te(Ot, "Must match two-letter pattern")
+), sr = /* @__PURE__ */ xe(
+  /* @__PURE__ */ ce(),
+  /* @__PURE__ */ le(2),
+  /* @__PURE__ */ ue(2),
+  /* @__PURE__ */ Te(Ot, "Must match two-letter pattern")
+), or = /* @__PURE__ */ Tt(/* @__PURE__ */ xe(/* @__PURE__ */ ce(), /* @__PURE__ */ le(3), /* @__PURE__ */ ue(5))), xt = /* @__PURE__ */ rr(
+  /* @__PURE__ */ Gt([
+    /* @__PURE__ */ V("MERCEDES_BENZ"),
+    /* @__PURE__ */ V("MERCEDES_AMG"),
+    /* @__PURE__ */ V("MERCEDES_MAYBACH"),
+    /* @__PURE__ */ V("Mercedes-Benz"),
+    /* @__PURE__ */ V("Mercedes-AMG"),
+    /* @__PURE__ */ V("Mercedes-Maybach")
+  ]),
+  "Mercedes-Benz"
+), ir = /* @__PURE__ */ Oe({
+  lang: ar,
+  market: sr,
+  stage: or,
+  brand: /* @__PURE__ */ Ge(xt)
+});
+({
+  ...ir.entries,
+  ...(/* @__PURE__ */ Oe({ brand: /* @__PURE__ */ Ge(xt) })).entries
+});
+function ur(e) {
+  switch (e) {
+    case I.MERCEDES_AMG:
+    case N.MERCEDES_AMG:
+    case N.MERCEDESAMG:
+    case Ce.AMG:
+      return I.MERCEDES_AMG;
+    case I.MERCEDES_MAYBACH:
+    case N.MERCEDES_MAYBACH:
+    case N.MERCEDESMAYBACH:
+    case Ce.MAYBACH:
+      return I.MERCEDES_MAYBACH;
+    default:
+      return I.MERCEDES_BENZ;
+  }
+}
+const { subBrandFromVehicleDataState: lr, subBrandFromEnvironmentState: cr } = De();
+function za(e) {
+  const n = d(() => {
+    const r = m(e) ?? cr.value ?? lr.value;
+    return ur(r);
+  }), t = d(() => {
+    switch (n?.value) {
+      case I.MERCEDES_AMG:
+        return N.MERCEDESAMG;
+      case I.MERCEDES_MAYBACH:
+        return N.MERCEDESMAYBACH;
+      default:
+        return N.MERCEDESBENZ;
+    }
+  });
+  return { subBrand: n, brandUrlParameter: t };
+}
+function dr(e) {
+  return e.toLowerCase().trim();
+}
+const be = "one-teaser", pr = "https://assets.oneweb.mercedes-benz.com", fr = "0";
+function Er(e, n, t) {
+  const r = e === "PROD" ? "prod" : "non-prod", a = dr(n);
+  return `${pr}/plugin/emh-air-tnt-configuration/${fr}/${r}/${t}/config_${a}.json`;
+}
+const R = C("DH-IO-EMH/CONFIG-SERVICE-OT");
+async function gr(e) {
+  const n = new Request(e);
+  try {
+    return await fetch(n);
+  } catch (t) {
+    return R.warn("Error fetching config from network", t), Response.error();
+  }
+}
+function Fa(e) {
+  const n = y(null), t = y(null), r = y(null), a = new URLSearchParams(window.location.search), s = (g, h, A, H) => {
+    const Q = be + "_" + g + "_" + h, Ye = a.get(Q), ze = Ye ? ["t", "true"].includes(Ye.toLowerCase()) : void 0, Fe = ze ?? A ?? H;
+    return R.log(be + "_" + g + "_" + h + " set to " + Fe, {
+      urlParamResult: ze,
+      configServiceResult: A,
+      fallback: H
+    }), Fe;
+  }, o = d(() => t.value === !1), u = d(
+    () => s("focMarket", "isFocMarket", n.value?.focMarket?.isFocMarket, void 0)
+  ), i = d(
+    () => s(
+      "personalization",
+      "personalizationEnabled",
+      n.value?.personalization?.personalizationEnabled,
+      !1
+    )
+  ), l = d(
+    () => s(
+      "switchToOneTeaser",
+      "enableOneTeaserHome",
+      n.value?.switchToOneTeaser?.enableOneTeaserHome,
+      !0
+    )
+  ), c = d(
+    () => s(
+      "switchToOneTeaser",
+      "enableOneTeaserCampaign",
+      n.value?.switchToOneTeaser?.enableOneTeaserCampaign,
+      !0
+    )
+  ), p = d(
+    () => s("prices", "showStrikePrice", n.value?.prices?.showStrikePrice, !1)
+  ), E = d(
+    () => s(
+      "prices",
+      "useFincalcUiForBannerCampaign",
+      n.value?.prices?.useFincalcUiForBannerCampaign,
+      !1
+    )
+  ), v = d(
+    () => s("config", "failOnMissingPrice", n.value?.config?.failOnMissingPrice, !0)
+  );
+  async function B() {
+    if (t.value) {
+      R.log("Config is already loading, skipping initialization");
+      return;
+    }
+    t.value = !0, r.value = null;
+    try {
+      const g = await P();
+      g && (n.value = g);
+    } catch (g) {
+      throw R.warn("fetching configs failed", g), new Error("config initialization failed", { cause: g });
+    } finally {
+      t.value = !1, R.log("configs set", n.value, e.stage, e.country);
+    }
+  }
+  async function P() {
+    if (n.value)
+      return R.log("configs already loaded"), n.value;
+    R.log("fetching configs");
+    try {
+      const g = m(e.stage), h = m(e.country);
+      if (!g || !h) return;
+      const A = Er(g, h, be), H = await gr(A);
+      if (!H.ok)
+        throw new Error(`HTTP error, failed to load config. Status: ${H?.status}`);
+      const Q = await H.json();
+      return R.log("configs fetched", Q), Q;
+    } catch (g) {
+      throw R.warn("unknown error occured", g), new Error("Unknown error occurred");
+    }
+  }
+  return mt(
+    [e.stage, e.country],
+    async ([g, h]) => {
+      !g || !h || await B();
+    },
+    {
+      immediate: !0
+    }
+  ), {
+    isFeatureToggleLoaded: o,
+    isFocMarket: u,
+    isPersonalizationEnabled: i,
+    isOneTeaserHomeEnabled: l,
+    isOneTeaserCampaignEnabled: c,
+    isFailOnMissingPriceEnabled: v,
+    isShowStrikePriceEnabled: p,
+    isFincalcUiForBannerCampaignEnabled: E
+  };
+}
+const Bt = "VehicleTilesStyleLoader", ot = "https://assets.oneweb.mercedes-benz.com";
+window.addEventListener("beforeunload", async () => {
+  $.debug("cleaning caches"), await caches.delete(Bt);
+});
+const $ = C("DH-IO-EMH/AIR-TNT-STYLES"), Ht = y(/* @__PURE__ */ new Map()), yr = /* @__PURE__ */ new Map(), vr = /* @__PURE__ */ new Map();
+function jt(e, n, t) {
+  const r = e.get(n);
+  if (r) return r;
+  const a = t();
+  return e.set(n, a), a.finally(() => {
+    e.get(n) === a && e.delete(n);
+  }), a;
+}
+function hr(e) {
+  return e.includes("/@fs/") ? `${e}/` : e;
+}
+const mr = async (e, n) => {
+  const t = y(!1), r = y(!1);
+  return ht(async () => {
+    const { tenant: a, projectName: s, fileName: o, verbose: u, version: i, baseUrl: l } = m(e), c = m(n);
+    if (!c || !a || !s) return;
+    const p = c.getRootNode();
+    try {
+      let E = l;
+      import.meta.url.startsWith(ot) && (E = `${ot}/plugin/${a}-${s}`);
+      const v = hr(
+        import.meta.resolve(`${E}/${a}-${s}-${i}/${o}`)
+      );
+      if (!v) {
+        r.value = !0;
+        return;
+      }
+      const B = v, P = Ht.value.get(B);
+      if (P && p.adoptedStyleSheets.includes(P)) {
+        u && $.debug("autoloader in-memory sheet was adopted, aborting early"), t.value = !0;
+        return;
+      }
+      if (P) {
+        u && $.debug("autoloader adopted in-memory sheet, aborting early"), p.adoptedStyleSheets.push(P), t.value = !0;
+        return;
+      }
+      $.debug("found css at: ", v);
+      const g = await jt(
+        vr,
+        B,
+        () => Ar(B, v, m(e))
+      );
+      if (p.adoptedStyleSheets.includes(g)) {
+        u && $.debug("autoloader created new sheet and it was already adopted, aborting early");
+        return;
+      }
+      u && $.log("autoloader created new stylesheet", g), p.adoptedStyleSheets.push(g);
+    } catch (E) {
+      $.error("styleloader encountered an error:", E), r.value = !0;
+    } finally {
+      t.value = !0;
+    }
+  }), {
+    isReady: t,
+    hasError: r
+  };
+};
+async function Ar(e, n, t) {
+  const r = await jt(
+    yr,
+    n,
+    () => br(n, t)
+  ), a = new CSSStyleSheet();
+  return a.replaceSync(r), Ht.value.set(e, a), a;
+}
+async function br(e, n) {
+  const { verbose: t } = n, r = new Request(e);
+  t && $.debug("autoloader request created", r);
+  const a = await caches.open(Bt), s = await a.match(r);
+  if (s) return await s.text();
+  const o = await fetch(r);
+  if (!o.ok)
+    throw new Error(`Failed to load CSS: ${o.status} ${o.statusText}`);
+  return await a.put(r, o.clone()), t && $.debug("successfully stored css in cache"), await o.text();
+}
+typeof WorkerGlobalScope < "u" && globalThis instanceof WorkerGlobalScope;
+var Sr = typeof global == "object" && global && global.Object === Object && global, Mr = typeof self == "object" && self && self.Object === Object && self, _r = Sr || Mr || Function("return this")(), ne = _r.Symbol;
+ne && ne.toStringTag;
+ne && ne.toStringTag;
+const Wa = {
+  LEFT: ["SPRINTER"],
+  CENTER: ["VITO", "CITAN"],
+  RIGHT: ["eCITAN", "eSPRINTER", "eVITO"]
+};
+function Qa(e) {
+  return e ? Object.keys(e).filter((n) => e[n]).join(",") : "";
+}
+function Xa(e) {
+  return Array.isArray(e) ? e.join(",") : "";
+}
+const Ka = (e) => ["B2B", "B2C"].includes(e), Cr = "oneTeaserLogger", Pr = "DH-IO-EMH/ONE-TEASER", { environment: Rr } = De(), z = C(Pr, {
+  tenant: "emh",
+  configs: {
+    env: Rr.value ?? "PROD",
+    component: "OneTeaser",
+    service: "air-tnt",
+    platform: "nebula",
+    version: "0.174.0"
+  }
+}), F = window.DD_LOGS?.getLogger(Cr);
+let k = class {
+  static log(...n) {
+    z.log(...n), F?.log(n.join(""));
+  }
+  static debug(...n) {
+    z.debug(...n), F?.debug(n.join(" "));
+  }
+  static warn(...n) {
+    z.warn(...n), F?.warn(n.join(" "));
+  }
+  static info(...n) {
+    z.log(...n), F?.info(n.join(" "));
+  }
+  static error(...n) {
+    z.error(...n), F?.error(n.join(" "));
+  }
+};
+const $r = {
+  key: 0,
+  ref: "one-teaser",
+  class: "one-teaser",
+  "data-test-id": "one-teaser"
+}, kr = { class: "wb-grid-container" }, Ir = {
+  key: 0,
+  class: "one-teaser-heading wb-heading-l"
+}, wr = /* @__PURE__ */ Re({
+  name: "OneTeaser",
+  __name: "OneTeaser",
+  props: {
+    settings: {},
+    headline: {}
+  },
+  emits: ["error", "data-loaded", "done-rendering"],
+  setup(e, { emit: n }) {
+    const t = sn("one-teaser");
+    mr(
+      () => ({
+        tenant: "emh",
+        projectName: "one-teaser",
+        fileName: "one-teaser.css",
+        verbose: !0,
+        version: "0.174.0",
+        baseUrl: "emh-one-teaser-repo"
+      }),
+      t
+    );
+    const r = X(() => import("./CampaignComponent-CaPBRBTe-DKgXR9wY.js")), a = X(() => import("./HomepageComponent-BrlSRjiQ-CteTwaOY.js")), s = X(() => import("./PiPagesComponent-1eAi7ma4-px3XRdn6.js")), o = X(() => import("./SimplePriceComponent-BSlmvq7d-DyoyKMGJ.js")), u = e, i = y(!1), l = n;
+    vt(() => {
+      An(), bn(["amg", "maybach"]);
+    });
+    const c = d(() => ({
+      settings: {
+        ...u.settings
+      }
+    })), p = on();
+    ht(() => {
+      switch (u.settings?.mode) {
+        case f.CAMPAIGN_TEASER_CARS:
+          p.value = r, k.info(`Setting mode ${f.CAMPAIGN_TEASER_CARS}`);
+          break;
+        case f.CAMPAIGN_TEASER_VANS:
+          p.value = r, k.info(`Setting mode ${f.CAMPAIGN_TEASER_VANS}`);
+          break;
+        case f.HOMEPAGE_CARS:
+          p.value = a, k.info(`Setting mode ${f.HOMEPAGE_CARS}`);
+          break;
+        case f.HOMEPAGE_VANS:
+          p.value = a, k.info(`Setting mode ${f.HOMEPAGE_VANS}`);
+          break;
+        case f.PI_PAGES_CARS:
+          p.value = s, k.info(`Setting mode ${f.PI_PAGES_CARS}`);
+          break;
+        case f.PI_PAGES_VANS:
+          p.value = s, k.info(`Setting mode ${f.PI_PAGES_VANS}`);
+          break;
+        case f.SIMPLE_PRICE:
+          p.value = o, k.info(`Setting mode ${f.SIMPLE_PRICE}`);
+          break;
+        default:
+          k.error(
+            `Mode must be one of
+         ${f.CAMPAIGN_TEASER_CARS}, ${f.CAMPAIGN_TEASER_VANS}, ${f.HOMEPAGE_CARS}, ${f.HOMEPAGE_VANS},
+         ${f.PI_PAGES_CARS}, ${f.PI_PAGES_VANS}, ${f.SIMPLE_PRICE}, ${f.ZERO_RESULT}.`,
+            u.settings
+          );
+          break;
+      }
+    });
+    const E = {
+      root: null,
+      rootMargin: `${window.innerHeight * 1.5}px`,
+      threshold: 0
+    }, v = y(!1), B = (h) => {
+      h.forEach((A) => {
+        A.isIntersecting && (v.value = !0, P.unobserve(A.target));
+      });
+    }, P = new IntersectionObserver(B, E);
+    mt(t, (h) => {
+      h && P.observe(h);
+    });
+    const g = () => {
+      i.value = !0, l("error");
+    };
+    return (h, A) => i.value ? ve("", !0) : (W(), We("div", $r, [
+      At("div", kr, [
+        e.headline ? (W(), We("h2", Ir, un(e.headline), 1)) : ve("", !0),
+        (W(), _e(ln, null, {
+          default: bt(() => [
+            v.value ? (W(), _e(cn(p.value), dn({ key: 0 }, c.value, {
+              onTeaserHidden: g,
+              onDataLoaded: A[0] || (A[0] = (H) => l("data-loaded"))
+            }), null, 16)) : ve("", !0)
+          ]),
+          _: 1
+        }))
+      ])
+    ], 512));
+  }
+}), Nr = (e, n) => {
+  const t = e.__vccOpts || e;
+  for (const [r, a] of n)
+    t[r] = a;
+  return t;
+}, Dr = /* @__PURE__ */ Nr(wr, [["__scopeId", "data-v-78afb6b0"]]);
+let Se;
+// @__NO_SIDE_EFFECTS__
+function Tr(e) {
+  return {
+    lang: e?.lang ?? Se?.lang,
+    message: e?.message,
+    abortEarly: e?.abortEarly ?? Se?.abortEarly,
+    abortPipeEarly: e?.abortPipeEarly ?? Se?.abortPipeEarly
+  };
+}
+let Gr;
+// @__NO_SIDE_EFFECTS__
+function Or(e) {
+  return Gr?.get(e);
+}
+let xr;
+// @__NO_SIDE_EFFECTS__
+function Br(e) {
+  return xr?.get(e);
+}
+let Hr;
+// @__NO_SIDE_EFFECTS__
+function jr(e, n) {
+  return Hr?.get(e)?.get(n);
+}
+// @__NO_SIDE_EFFECTS__
+function Vt(e) {
+  const n = typeof e;
+  return n === "string" ? `"${e}"` : n === "number" || n === "bigint" || n === "boolean" ? `${e}` : n === "object" || n === "function" ? (e && Object.getPrototypeOf(e)?.constructor?.name) ?? "null" : n;
+}
+function M(e, n, t, r, a) {
+  const s = a && "input" in a ? a.input : t.value, o = a?.expected ?? e.expects ?? null, u = a?.received ?? /* @__PURE__ */ Vt(s), i = {
+    kind: e.kind,
+    type: e.type,
+    input: s,
+    expected: o,
+    received: u,
+    message: `Invalid ${n}: ${o ? `Expected ${o} but r` : "R"}eceived ${u}`,
+    requirement: e.requirement,
+    path: a?.path,
+    issues: a?.issues,
+    lang: r.lang,
+    abortEarly: r.abortEarly,
+    abortPipeEarly: r.abortPipeEarly
+  }, l = e.kind === "schema", c = a?.message ?? e.message ?? /* @__PURE__ */ jr(e.reference, i.lang) ?? (l ? /* @__PURE__ */ Br(i.lang) : null) ?? r.message ?? /* @__PURE__ */ Or(i.lang);
+  c !== void 0 && (i.message = typeof c == "function" ? c(i) : c), l && (t.typed = !1), t.issues ? t.issues.push(i) : t.issues = [i];
+}
+// @__NO_SIDE_EFFECTS__
+function O(e) {
+  return {
+    version: 1,
+    vendor: "valibot",
+    validate(n) {
+      return e["~run"]({ value: n }, /* @__PURE__ */ Tr());
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Vr(e, n) {
+  const t = [...new Set(e)];
+  return t.length > 1 ? `(${t.join(` ${n} `)})` : t[0] ?? "never";
+}
+// @__NO_SIDE_EFFECTS__
+function de(e, n) {
+  return {
+    kind: "validation",
+    type: "max_length",
+    reference: de,
+    async: !1,
+    expects: `<=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length > this.requirement && M(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function pe(e, n) {
+  return {
+    kind: "validation",
+    type: "min_length",
+    reference: pe,
+    async: !1,
+    expects: `>=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length < this.requirement && M(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Be(e, n) {
+  return {
+    kind: "validation",
+    type: "regex",
+    reference: Be,
+    async: !1,
+    expects: `${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && !this.requirement.test(t.value) && M(this, "format", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Lt(e, n, t) {
+  return typeof e.fallback == "function" ? e.fallback(n, t) : e.fallback;
+}
+// @__NO_SIDE_EFFECTS__
+function Lr(e, n) {
+  return {
+    ...e,
+    fallback: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      const a = e["~run"](t, r);
+      return a.issues ? {
+        typed: !0,
+        value: /* @__PURE__ */ Lt(this, a, r)
+      } : a;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Ut(e, n, t) {
+  return typeof e.default == "function" ? e.default(n, t) : e.default;
+}
+// @__NO_SIDE_EFFECTS__
+function He(e, n) {
+  return {
+    kind: "schema",
+    type: "array",
+    reference: He,
+    expects: "Array",
+    async: !1,
+    item: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (Array.isArray(a)) {
+        t.typed = !0, t.value = [];
+        for (let s = 0; s < a.length; s++) {
+          const o = a[s], u = this.item["~run"]({ value: o }, r);
+          if (u.issues) {
+            const i = {
+              type: "array",
+              origin: "value",
+              input: a,
+              key: s,
+              value: o
+            };
+            for (const l of u.issues)
+              l.path ? l.path.unshift(i) : l.path = [i], t.issues?.push(l);
+            if (t.issues || (t.issues = u.issues), r.abortEarly) {
+              t.typed = !1;
+              break;
+            }
+          }
+          u.typed || (t.typed = !1), t.value.push(u.value);
+        }
+      } else M(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function L(e, n) {
+  return {
+    kind: "schema",
+    type: "literal",
+    reference: L,
+    expects: /* @__PURE__ */ Vt(e),
+    async: !1,
+    literal: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      return t.value === this.literal ? t.typed = !0 : M(this, "type", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function qt(e, n) {
+  return {
+    kind: "schema",
+    type: "nullish",
+    reference: qt,
+    expects: `(${e.expects} | null | undefined)`,
+    async: !1,
+    wrapped: e,
+    default: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      return (t.value === null || t.value === void 0) && (this.default !== void 0 && (t.value = /* @__PURE__ */ Ut(this, t, r)), t.value === null || t.value === void 0) ? (t.typed = !0, t) : this.wrapped["~run"](t, r);
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function re(e, n) {
+  return {
+    kind: "schema",
+    type: "object",
+    reference: re,
+    expects: "Object",
+    async: !1,
+    entries: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (a && typeof a == "object") {
+        t.typed = !0, t.value = {};
+        for (const s in this.entries) {
+          const o = this.entries[s];
+          if (s in a || (o.type === "exact_optional" || o.type === "optional" || o.type === "nullish") && o.default !== void 0) {
+            const u = s in a ? a[s] : /* @__PURE__ */ Ut(o), i = o["~run"]({ value: u }, r);
+            if (i.issues) {
+              const l = {
+                type: "object",
+                origin: "value",
+                input: a,
+                key: s,
+                value: u
+              };
+              for (const c of i.issues)
+                c.path ? c.path.unshift(l) : c.path = [l], t.issues?.push(c);
+              if (t.issues || (t.issues = i.issues), r.abortEarly) {
+                t.typed = !1;
+                break;
+              }
+            }
+            i.typed || (t.typed = !1), t.value[s] = i.value;
+          } else if (o.fallback !== void 0) t.value[s] = /* @__PURE__ */ Lt(o);
+          else if (o.type !== "exact_optional" && o.type !== "optional" && o.type !== "nullish" && (M(this, "key", t, r, {
+            input: void 0,
+            expected: `"${s}"`,
+            path: [{
+              type: "object",
+              origin: "key",
+              input: a,
+              key: s,
+              value: a[s]
+            }]
+          }), r.abortEarly))
+            break;
+        }
+      } else M(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function fe(e) {
+  return {
+    kind: "schema",
+    type: "string",
+    reference: fe,
+    expects: "string",
+    async: !1,
+    message: e,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(n, t) {
+      return typeof n.value == "string" ? n.typed = !0 : M(this, "type", n, t), n;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function it(e) {
+  let n;
+  if (e) for (const t of e) n ? n.push(...t.issues) : n = t.issues;
+  return n;
+}
+// @__NO_SIDE_EFFECTS__
+function Zt(e, n) {
+  return {
+    kind: "schema",
+    type: "union",
+    reference: Zt,
+    expects: /* @__PURE__ */ Vr(e.map((t) => t.expects), "|"),
+    async: !1,
+    options: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(t, r) {
+      let a, s, o;
+      for (const u of this.options) {
+        const i = u["~run"]({ value: t.value }, r);
+        if (i.typed) if (i.issues) s ? s.push(i) : s = [i];
+        else {
+          a = i;
+          break;
+        }
+        else o ? o.push(i) : o = [i];
+      }
+      if (a) return a;
+      if (s) {
+        if (s.length === 1) return s[0];
+        M(this, "type", t, r, { issues: /* @__PURE__ */ it(s) }), t.typed = !0;
+      } else {
+        if (o?.length === 1) return o[0];
+        M(this, "type", t, r, { issues: /* @__PURE__ */ it(o) });
+      }
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function je(...e) {
+  return {
+    ...e[0],
+    pipe: e,
+    get "~standard"() {
+      return /* @__PURE__ */ O(this);
+    },
+    "~run"(n, t) {
+      for (const r of e) if (r.kind !== "metadata") {
+        if (n.issues && (r.kind === "schema" || r.kind === "transformation")) {
+          n.typed = !1;
+          break;
+        }
+        (!n.issues || !t.abortEarly && !t.abortPipeEarly) && (n = r["~run"](n, t));
+      }
+      return n;
+    }
+  };
+}
+const Yt = /^[a-zA-Z]{2}$/, Ur = /* @__PURE__ */ je(
+  /* @__PURE__ */ fe(),
+  /* @__PURE__ */ pe(2),
+  /* @__PURE__ */ de(2),
+  /* @__PURE__ */ Be(Yt, "Must match two-letter pattern")
+), qr = /* @__PURE__ */ je(
+  /* @__PURE__ */ fe(),
+  /* @__PURE__ */ pe(2),
+  /* @__PURE__ */ de(2),
+  /* @__PURE__ */ Be(Yt, "Must match two-letter pattern")
+), Zr = /* @__PURE__ */ qt(/* @__PURE__ */ je(/* @__PURE__ */ fe(), /* @__PURE__ */ pe(3), /* @__PURE__ */ de(5))), zt = /* @__PURE__ */ Lr(
+  /* @__PURE__ */ Zt([
+    /* @__PURE__ */ L("MERCEDES_BENZ"),
+    /* @__PURE__ */ L("MERCEDES_AMG"),
+    /* @__PURE__ */ L("MERCEDES_MAYBACH"),
+    /* @__PURE__ */ L("Mercedes-Benz"),
+    /* @__PURE__ */ L("Mercedes-AMG"),
+    /* @__PURE__ */ L("Mercedes-Maybach")
+  ]),
+  "Mercedes-Benz"
+), Yr = /* @__PURE__ */ re({
+  lang: Ur,
+  market: qr,
+  stage: Zr,
+  brand: /* @__PURE__ */ He(zt)
+});
+({
+  ...Yr.entries,
+  ...(/* @__PURE__ */ re({ brand: /* @__PURE__ */ He(zt) })).entries
+});
+var Ft = /* @__PURE__ */ ((e) => (e.PI_PAGES_CARS = "PI_PAGES_CARS", e.PI_PAGES_VANS = "PI_PAGES_VANS", e.HOMEPAGE_CARS = "HOMEPAGE_CARS", e.HOMEPAGE_VANS = "HOMEPAGE_VANS", e.CAMPAIGN_TEASER_CARS = "CAMPAIGN_TEASER_CARS", e.CAMPAIGN_TEASER_VANS = "CAMPAIGN_TEASER_VANS", e.SIMPLE_PRICE = "SIMPLE_PRICE", e.ZERO_RESULT = "ZERO_RESULT", e))(Ft || {});
+const zr = [];
+for (let e = 0; e < 256; ++e)
+  zr.push((e + 256).toString(16).slice(1));
+typeof crypto < "u" && crypto.randomUUID && crypto.randomUUID.bind(crypto);
+function Wt(e, n, t) {
+  return !n || !t ? null : `${n}${e[1]}${t}`;
+}
+const Z = y({}), ut = y(!1), lt = y({}), ct = y(!1), Fr = d(() => {
+  var e, n;
+  return Wt`${(e = Z.value) == null ? void 0 : e.language}-${(n = Z.value) == null ? void 0 : n.country}`;
+}), Wr = d(() => {
+  var e, n;
+  return Wt`${(e = Z.value) == null ? void 0 : e.language}_${(n = Z.value) == null ? void 0 : n.country}`;
+}), Qr = ({ options: e }) => {
+  ee("PageConnection", { tenant: "sccs", componentName: "vus-connection", callback: (t) => {
+    var r, a;
+    (a = (r = e.logger) == null ? void 0 : r.debug) == null || a.call(r, "assigning PageConnection state: ", t.pageEnvironmentVariables), Object.assign(Z.value, t.pageEnvironmentVariables), ut.value = !0;
+  } }), ee("ProfileConnection", { tenant: "sccs", componentName: "vus-connection", callback: (t) => {
+    var r, a;
+    (a = (r = e.logger) == null ? void 0 : r.debug) == null || a.call(r, "assigning ProfileConnection state: ", t.activeProfile), Object.assign(lt.value, t.activeProfile), ct.value = !0;
+  } });
+  function n() {
+    ut.value && te("PageConnection", { tenant: "sccs", componentName: "vus-connection" }), ct.value && te("ProfileConnection", { tenant: "sccs", componentName: "vus-connection" });
+  }
+  return { owcAemEnv: J(Z), activeProfile: J(lt), marketIdDashed: Fr, marketIdUnderscored: Wr, close: n };
+}, Xr = ({ options: e }) => {
+  const n = St(), { activeProfile: t, owcAemEnv: r, marketIdDashed: a, marketIdUnderscored: s, close: o } = Qr({ subscription: n.subscribe, options: e });
+  return { activeProfile: t, owcAemEnv: r, marketIdDashed: a, marketIdUnderscored: s, close: o };
+}, dt = C("DH-IO-EMH/ENVIRONMENT"), Ve = new URLSearchParams(window.location.search), pt = Ve.get("echoTargetEnv")?.toLowerCase(), ft = Ve.get("fe-one-teaser-platform_config_useCurrentEnv"), Kr = ft && ["f", "false"].includes(ft.toLowerCase()), Et = Ve.get("fe-vehicle-tiles_Config_USE_CURRENT_ENV"), Jr = Et && ["f", "false"].includes(Et.toLowerCase());
+function ea(e) {
+  switch (e?.toLowerCase()?.trim() ?? "prod") {
+    case "dev":
+    case "development":
+    case "local":
+    case "localhost":
+    case "test":
+    case "testing":
+      return "TEST";
+    case "int":
+    case "integration":
+      return "INT";
+    case "pprod":
+    case "preprod":
+    case "pre-production":
+    case "preproduction":
+      return "PPROD";
+    case "prod":
+    case "production":
+      return "PROD";
+    default:
+      return "PROD";
+  }
+}
+function ta() {
+  const { close: e, activeProfile: n, owcAemEnv: t, marketIdDashed: r, marketIdUnderscored: a } = Xr({
+    options: { logger: dt }
+  }), s = d(() => {
+    const p = Kr || Jr ? "prod" : void 0, E = t.value?.stage, v = ea(pt ?? p ?? E);
+    return dt?.log(`stage set to ${v}`, { urlParamEchoTargetEnv: pt, urlParamUseCurrentEnv: p, aemEnv: E }), v;
+  }), o = d(() => t.value?.country), u = d(() => t.value?.language), i = d(() => t.value?.vehicleData?.subBrands[0]), l = d(() => t.value?.brand?.subBrand), c = d(() => n.value.businessType ?? "B2C");
+  return {
+    close: e,
+    userContextType: c,
+    environment: s,
+    country: o,
+    language: u,
+    marketIdDashed: r,
+    marketIdUnderscored: a,
+    subBrandFromVehicleDataState: i,
+    subBrandFromEnvironmentState: l
+  };
+}
+C("DH-IO-EMH/I18N");
+y({});
+var w = /* @__PURE__ */ ((e) => (e.MERCEDES_BENZ = "Mercedes-Benz", e.MERCEDES_AMG = "Mercedes-AMG", e.MERCEDES_MAYBACH = "Mercedes-Maybach", e))(w || {}), D = /* @__PURE__ */ ((e) => (e.MERCEDES_BENZ = "MERCEDES_BENZ", e.MERCEDES_AMG = "MERCEDES_AMG", e.MERCEDES_MAYBACH = "MERCEDES_MAYBACH", e.MERCEDESBENZ = "Mercedes-Benz", e.MERCEDESAMG = "Mercedes-AMG", e.MERCEDESMAYBACH = "Mercedes-Maybach", e))(D || {}), Pe = /* @__PURE__ */ ((e) => (e.AMG = "amg", e.MAYBACH = "maybach", e))(Pe || {});
+let Me;
+// @__NO_SIDE_EFFECTS__
+function na(e) {
+  return {
+    lang: e?.lang ?? Me?.lang,
+    message: e?.message,
+    abortEarly: e?.abortEarly ?? Me?.abortEarly,
+    abortPipeEarly: e?.abortPipeEarly ?? Me?.abortPipeEarly
+  };
+}
+let ra;
+// @__NO_SIDE_EFFECTS__
+function aa(e) {
+  return ra?.get(e);
+}
+let sa;
+// @__NO_SIDE_EFFECTS__
+function oa(e) {
+  return sa?.get(e);
+}
+let ia;
+// @__NO_SIDE_EFFECTS__
+function ua(e, n) {
+  return ia?.get(e)?.get(n);
+}
+// @__NO_SIDE_EFFECTS__
+function Qt(e) {
+  const n = typeof e;
+  return n === "string" ? `"${e}"` : n === "number" || n === "bigint" || n === "boolean" ? `${e}` : n === "object" || n === "function" ? (e && Object.getPrototypeOf(e)?.constructor?.name) ?? "null" : n;
+}
+function _(e, n, t, r, a) {
+  const s = a && "input" in a ? a.input : t.value, o = a?.expected ?? e.expects ?? null, u = a?.received ?? /* @__PURE__ */ Qt(s), i = {
+    kind: e.kind,
+    type: e.type,
+    input: s,
+    expected: o,
+    received: u,
+    message: `Invalid ${n}: ${o ? `Expected ${o} but r` : "R"}eceived ${u}`,
+    requirement: e.requirement,
+    path: a?.path,
+    issues: a?.issues,
+    lang: r.lang,
+    abortEarly: r.abortEarly,
+    abortPipeEarly: r.abortPipeEarly
+  }, l = e.kind === "schema", c = a?.message ?? e.message ?? /* @__PURE__ */ ua(e.reference, i.lang) ?? (l ? /* @__PURE__ */ oa(i.lang) : null) ?? r.message ?? /* @__PURE__ */ aa(i.lang);
+  c !== void 0 && (i.message = typeof c == "function" ? c(i) : c), l && (t.typed = !1), t.issues ? t.issues.push(i) : t.issues = [i];
+}
+// @__NO_SIDE_EFFECTS__
+function x(e) {
+  return {
+    version: 1,
+    vendor: "valibot",
+    validate(n) {
+      return e["~run"]({ value: n }, /* @__PURE__ */ na());
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function la(e, n) {
+  const t = [...new Set(e)];
+  return t.length > 1 ? `(${t.join(` ${n} `)})` : t[0] ?? "never";
+}
+// @__NO_SIDE_EFFECTS__
+function Ee(e, n) {
+  return {
+    kind: "validation",
+    type: "max_length",
+    reference: Ee,
+    async: !1,
+    expects: `<=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length > this.requirement && _(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function ge(e, n) {
+  return {
+    kind: "validation",
+    type: "min_length",
+    reference: ge,
+    async: !1,
+    expects: `>=${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && t.value.length < this.requirement && _(this, "length", t, r, { received: `${t.value.length}` }), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Le(e, n) {
+  return {
+    kind: "validation",
+    type: "regex",
+    reference: Le,
+    async: !1,
+    expects: `${e}`,
+    requirement: e,
+    message: n,
+    "~run"(t, r) {
+      return t.typed && !this.requirement.test(t.value) && _(this, "format", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Xt(e, n, t) {
+  return typeof e.fallback == "function" ? e.fallback(n, t) : e.fallback;
+}
+// @__NO_SIDE_EFFECTS__
+function ca(e, n) {
+  return {
+    ...e,
+    fallback: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      const a = e["~run"](t, r);
+      return a.issues ? {
+        typed: !0,
+        value: /* @__PURE__ */ Xt(this, a, r)
+      } : a;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Kt(e, n, t) {
+  return typeof e.default == "function" ? e.default(n, t) : e.default;
+}
+// @__NO_SIDE_EFFECTS__
+function Ue(e, n) {
+  return {
+    kind: "schema",
+    type: "array",
+    reference: Ue,
+    expects: "Array",
+    async: !1,
+    item: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (Array.isArray(a)) {
+        t.typed = !0, t.value = [];
+        for (let s = 0; s < a.length; s++) {
+          const o = a[s], u = this.item["~run"]({ value: o }, r);
+          if (u.issues) {
+            const i = {
+              type: "array",
+              origin: "value",
+              input: a,
+              key: s,
+              value: o
+            };
+            for (const l of u.issues)
+              l.path ? l.path.unshift(i) : l.path = [i], t.issues?.push(l);
+            if (t.issues || (t.issues = u.issues), r.abortEarly) {
+              t.typed = !1;
+              break;
+            }
+          }
+          u.typed || (t.typed = !1), t.value.push(u.value);
+        }
+      } else _(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function U(e, n) {
+  return {
+    kind: "schema",
+    type: "literal",
+    reference: U,
+    expects: /* @__PURE__ */ Qt(e),
+    async: !1,
+    literal: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      return t.value === this.literal ? t.typed = !0 : _(this, "type", t, r), t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Jt(e, n) {
+  return {
+    kind: "schema",
+    type: "nullish",
+    reference: Jt,
+    expects: `(${e.expects} | null | undefined)`,
+    async: !1,
+    wrapped: e,
+    default: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      return (t.value === null || t.value === void 0) && (this.default !== void 0 && (t.value = /* @__PURE__ */ Kt(this, t, r)), t.value === null || t.value === void 0) ? (t.typed = !0, t) : this.wrapped["~run"](t, r);
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function qe(e, n) {
+  return {
+    kind: "schema",
+    type: "object",
+    reference: qe,
+    expects: "Object",
+    async: !1,
+    entries: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      const a = t.value;
+      if (a && typeof a == "object") {
+        t.typed = !0, t.value = {};
+        for (const s in this.entries) {
+          const o = this.entries[s];
+          if (s in a || (o.type === "exact_optional" || o.type === "optional" || o.type === "nullish") && o.default !== void 0) {
+            const u = s in a ? a[s] : /* @__PURE__ */ Kt(o), i = o["~run"]({ value: u }, r);
+            if (i.issues) {
+              const l = {
+                type: "object",
+                origin: "value",
+                input: a,
+                key: s,
+                value: u
+              };
+              for (const c of i.issues)
+                c.path ? c.path.unshift(l) : c.path = [l], t.issues?.push(c);
+              if (t.issues || (t.issues = i.issues), r.abortEarly) {
+                t.typed = !1;
+                break;
+              }
+            }
+            i.typed || (t.typed = !1), t.value[s] = i.value;
+          } else if (o.fallback !== void 0) t.value[s] = /* @__PURE__ */ Xt(o);
+          else if (o.type !== "exact_optional" && o.type !== "optional" && o.type !== "nullish" && (_(this, "key", t, r, {
+            input: void 0,
+            expected: `"${s}"`,
+            path: [{
+              type: "object",
+              origin: "key",
+              input: a,
+              key: s,
+              value: a[s]
+            }]
+          }), r.abortEarly))
+            break;
+        }
+      } else _(this, "type", t, r);
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function ye(e) {
+  return {
+    kind: "schema",
+    type: "string",
+    reference: ye,
+    expects: "string",
+    async: !1,
+    message: e,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(n, t) {
+      return typeof n.value == "string" ? n.typed = !0 : _(this, "type", n, t), n;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function gt(e) {
+  let n;
+  if (e) for (const t of e) n ? n.push(...t.issues) : n = t.issues;
+  return n;
+}
+// @__NO_SIDE_EFFECTS__
+function en(e, n) {
+  return {
+    kind: "schema",
+    type: "union",
+    reference: en,
+    expects: /* @__PURE__ */ la(e.map((t) => t.expects), "|"),
+    async: !1,
+    options: e,
+    message: n,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(t, r) {
+      let a, s, o;
+      for (const u of this.options) {
+        const i = u["~run"]({ value: t.value }, r);
+        if (i.typed) if (i.issues) s ? s.push(i) : s = [i];
+        else {
+          a = i;
+          break;
+        }
+        else o ? o.push(i) : o = [i];
+      }
+      if (a) return a;
+      if (s) {
+        if (s.length === 1) return s[0];
+        _(this, "type", t, r, { issues: /* @__PURE__ */ gt(s) }), t.typed = !0;
+      } else {
+        if (o?.length === 1) return o[0];
+        _(this, "type", t, r, { issues: /* @__PURE__ */ gt(o) });
+      }
+      return t;
+    }
+  };
+}
+// @__NO_SIDE_EFFECTS__
+function Ze(...e) {
+  return {
+    ...e[0],
+    pipe: e,
+    get "~standard"() {
+      return /* @__PURE__ */ x(this);
+    },
+    "~run"(n, t) {
+      for (const r of e) if (r.kind !== "metadata") {
+        if (n.issues && (r.kind === "schema" || r.kind === "transformation")) {
+          n.typed = !1;
+          break;
+        }
+        (!n.issues || !t.abortEarly && !t.abortPipeEarly) && (n = r["~run"](n, t));
+      }
+      return n;
+    }
+  };
+}
+const tn = /^[a-zA-Z]{2}$/, da = /* @__PURE__ */ Ze(
+  /* @__PURE__ */ ye(),
+  /* @__PURE__ */ ge(2),
+  /* @__PURE__ */ Ee(2),
+  /* @__PURE__ */ Le(tn, "Must match two-letter pattern")
+), pa = /* @__PURE__ */ Ze(
+  /* @__PURE__ */ ye(),
+  /* @__PURE__ */ ge(2),
+  /* @__PURE__ */ Ee(2),
+  /* @__PURE__ */ Le(tn, "Must match two-letter pattern")
+), fa = /* @__PURE__ */ Jt(/* @__PURE__ */ Ze(/* @__PURE__ */ ye(), /* @__PURE__ */ ge(3), /* @__PURE__ */ Ee(5))), nn = /* @__PURE__ */ ca(
+  /* @__PURE__ */ en([
+    /* @__PURE__ */ U("MERCEDES_BENZ"),
+    /* @__PURE__ */ U("MERCEDES_AMG"),
+    /* @__PURE__ */ U("MERCEDES_MAYBACH"),
+    /* @__PURE__ */ U("Mercedes-Benz"),
+    /* @__PURE__ */ U("Mercedes-AMG"),
+    /* @__PURE__ */ U("Mercedes-Maybach")
+  ]),
+  "Mercedes-Benz"
+), Ea = /* @__PURE__ */ qe({
+  lang: da,
+  market: pa,
+  stage: fa,
+  brand: /* @__PURE__ */ Ue(nn)
+});
+({
+  ...Ea.entries,
+  ...(/* @__PURE__ */ qe({ brand: /* @__PURE__ */ Ue(nn) })).entries
+});
+function ga(e) {
+  switch (e) {
+    case w.MERCEDES_AMG:
+    case D.MERCEDES_AMG:
+    case D.MERCEDESAMG:
+    case Pe.AMG:
+      return w.MERCEDES_AMG;
+    case w.MERCEDES_MAYBACH:
+    case D.MERCEDES_MAYBACH:
+    case D.MERCEDESMAYBACH:
+    case Pe.MAYBACH:
+      return w.MERCEDES_MAYBACH;
+    default:
+      return w.MERCEDES_BENZ;
+  }
+}
+const { subBrandFromVehicleDataState: ya, subBrandFromEnvironmentState: va } = ta();
+function ha(e) {
+  const n = d(() => {
+    const r = m(e) ?? va.value ?? ya.value;
+    return ga(r);
+  }), t = d(() => {
+    switch (n?.value) {
+      case w.MERCEDES_AMG:
+        return D.MERCEDESAMG;
+      case w.MERCEDES_MAYBACH:
+        return D.MERCEDESMAYBACH;
+      default:
+        return D.MERCEDESBENZ;
+    }
+  });
+  return { subBrand: n, brandUrlParameter: t };
+}
+C("DH-IO-EMH/CONFIG-SERVICE-OT");
+function yt(e) {
+  throw Error(e);
+}
+function ma({ error: e, severity: n, component: t, message: r }, a) {
+  switch (n) {
+    case "CRITICAL":
+    case "HIGH":
+      a?.error("An error has been encountered, please find more information below"), a?.error({
+        severity: n,
+        category: t,
+        message: r,
+        cause: e?.cause
+      });
+      break;
+    default:
+      a?.log(`Error in component ${t} with severity ${n}: ${r}`, e);
+      break;
+  }
+}
+const Aa = (e) => {
+  const n = y(/* @__PURE__ */ new Map());
+  pn((o, u, i) => {
+    const l = u, c = l._.type.__name === "ErrorBoundary" ? fn() ?? yt("could not find vue instance") : l._, p = c.exposed?.severity ?? "CRITICAL", E = c.exposed?.category ?? 1, v = { error: o, severity: p, component: E, message: o.message };
+    if (t(c, v), ma(v, e.logger), e.onErrorCallback?.(), !e.allowPropagation) return !1;
+  }), vt(() => {
+    r();
+  }), En(() => {
+    r();
+  });
+  function t(o, { error: u, severity: i, component: l }) {
+    const c = o.type.name ?? o.type.__name ?? yt("a component catching errors must have a name");
+    if (n.value.has(c)) {
+      const p = n.value.get(c);
+      if (!p) return;
+      n.value.set(c, [
+        ...p,
+        { error: u, severity: i, component: l, message: u?.message ?? "" }
+      ]);
+    } else
+      n.value.set(c, [
+        { error: u, severity: i, component: l, message: u?.message ?? "" }
+      ]);
+  }
+  function r() {
+    n.value.clear();
+  }
+  const a = d(() => !!n.value.size), s = d(() => Array.from(n.value.values()).reduce((o, u) => o + u.length, 0));
+  return { componentsWithErrors: n, hasErrors: a, errorCount: s };
+}, ba = "VehicleTilesStyleLoader";
+window.addEventListener("beforeunload", async () => {
+  Sa.debug("cleaning caches"), await caches.delete(ba);
+});
+const Sa = C("DH-IO-EMH/AIR-TNT-STYLES");
+y(/* @__PURE__ */ new Map());
+typeof WorkerGlobalScope < "u" && globalThis instanceof WorkerGlobalScope;
+var Ma = typeof global == "object" && global && global.Object === Object && global, _a = typeof self == "object" && self && self.Object === Object && self, Ca = Ma || _a || Function("return this")(), ae = Ca.Symbol;
+ae && ae.toStringTag;
+ae && ae.toStringTag;
+const Pa = (e, n) => {
+  const t = e.__vccOpts || e;
+  for (const [r, a] of n)
+    t[r] = a;
+  return t;
+}, Ra = /* @__PURE__ */ Re({
+  name: "ErrorBoundary",
+  __name: "ErrorBoundary",
+  setup(e, { expose: n }) {
+    n();
+    const t = {};
+    return Object.defineProperty(t, "__isScriptSetup", { enumerable: !1, value: !0 }), t;
+  }
+});
+function $a(e, n, t, r, a, s) {
+  return gn(e.$slots, "default");
+}
+const ka = /* @__PURE__ */ Pa(Ra, [["render", $a], ["__file", "ErrorBoundary.vue"]]), Ia = { id: "teaser-home-cars" }, wa = /* @__PURE__ */ Re({
+  __name: "TeaserHomeCars",
+  setup(e) {
+    const n = C("DH-IO-EMH/TEASER-HOME-CARS");
+    Aa({ logger: n });
+    const t = yn("componentId", "unique-component-id-for-local-testing"), r = mn(t), { subBrand: a } = ha(), s = d(() => ({
+      mode: Ft.HOMEPAGE_CARS,
+      brand: a.value,
+      leasingRatePosition: r.payload.leasingRatePosition,
+      appearance: "overlapping",
+      parentApplicationId: r.payload.parentApplicationId
+    }));
+    return (o, u) => (W(), _e(Y(ka), null, {
+      default: bt(() => [
+        At("div", Ia, [
+          vn(Y(Dr), {
+            settings: s.value,
+            headline: Y(r).payload.headline,
+            onDataLoaded: u[0] || (u[0] = (i) => Y(n).log("event data-loaded fired")),
+            onError: u[1] || (u[1] = (i) => Y(n).log("event data-loaded fired"))
+          }, null, 8, ["settings", "headline"])
+        ])
+      ]),
+      _: 1
+    }));
+  }
+}), Na = "emh-teaser-home-cars";
+Mn(Na, Cn.version, wa, Sn);
+export {
+  Ya as $,
+  Hn as C,
+  Xa as D,
+  Wa as G,
+  Ka as H,
+  qa as I,
+  Fa as N,
+  Qa as O,
+  za as T,
+  k as a,
+  De as i,
+  Ua as k,
+  f as p,
+  Za as w,
+  Nr as y,
+  ur as z
+};

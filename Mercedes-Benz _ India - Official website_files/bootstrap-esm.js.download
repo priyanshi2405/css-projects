@@ -1,0 +1,53 @@
+import { initializeStore as L } from "@seamless/store";
+import { i as A, s as d, g as v, l as y } from "./chunks/connection.js";
+import { AUTHENTICATION_CONNECTION as p } from "@b2x/authentication-library";
+import { subscribe as T, BUSINESS_TYPE as B } from "@b2x/profile-library";
+import "https://assets.oneweb.mercedes-benz.com/npm/axios@1/+esm";
+import "@seamless/one-context";
+/**
+ * @preserve
+ * Licenses of bundled dependencies can be found in dependencies-licenses.txt
+ */
+const i = A("B2X-PAL_PL-SYNC");
+window.GLOBAL_PAL_AVAILABLE = !0;
+async function w() {
+  const l = L();
+  await d(l);
+  const o = await v(), t = window.location.pathname, f = t.includes("/my-area/business/profile-overview"), m = t.includes("/my-area/business"), u = t.includes("/buy"), b = t.includes("/deeplink.html");
+  let r = !1, c = !1;
+  const a = l.subscribe(p, (e) => {
+    i.log("ActiveProfile ~ authSubscription state:", e), !e.isPending && (r = !!e.jwe, (m || u) && (o == null || o.loadLastB2BStateFromBE()), setTimeout(() => {
+      a == null || a.unsubscribe();
+    }, 0));
+  });
+  if (b || f) {
+    i.log("ActiveProfile ~ PAL is in the lead, so it will update PL, no need to subscribe to PL.");
+    return;
+  }
+  const g = T(async (e) => {
+    if (i.log("ActiveProfile ~ PL subscribe ~ Active profile changed:", e), e.activeProfile.businessType === "B2E")
+      return;
+    let s;
+    e.activeProfile.businessType === B.B2B && (s = {}, e.activeProfile.meId && (s = {
+      domainRef: {
+        meId: e.activeProfile.meId
+      },
+      name: e.activeProfile.displayName ?? ""
+    })), await Promise.resolve(), i.log("ActiveProfile ~ PL subscribeTo ~ Company to possible selection on PAL:", s);
+    const { company: n } = await y();
+    i.log("ActiveProfile ~ PL subscribeTo ~ Got the currentCompany from PAL", n);
+    const P = !s && n || // from b2b to b2c
+    s && !n || // from b2c to b2b
+    JSON.stringify(s == null ? void 0 : s.domainRef) !== JSON.stringify(n == null ? void 0 : n.domainRef);
+    i.log("ActiveProfile ~ PL subscribeTo ~ isCompanyDifferent", P), i.log("ActiveProfile ~ PL subscribeTo ~ syncPLDoneAtLeastOnce", c), (!c || P) && (c = !0, i.log("ActiveProfile ~ PL subscribeTo ~ Will trigger setCompany on PAL"), o == null || o.setCompany(s, [], [], r, () => {
+      i.log("ActiveProfile ~ PL subscribeTo ~ Will trigger loadLastStateFromBE on PAL after setCompany"), o == null || o.loadLastStateFromBE({
+        businessType: e.activeProfile.businessType,
+        ensureProperties: r ? ["company.name", "user.companies.name", "user.companies.domainRef.**"] : []
+      });
+    }), i.log("ActiveProfile ~ PL subscribeTo ~ triggered setCompany on PAL"));
+  });
+  window.addEventListener("pagehide", () => {
+    i.log("ActiveProfile ~ PL unsubscribe"), g();
+  });
+}
+w();
